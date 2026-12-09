@@ -1,6 +1,7 @@
 {
   "schema": "https://rahuldave.github.io/agent_skill_package_maker/schema/skill-package.v1.json",
   "version": 1,
+  "requires": {"jnterfaces": ">=0.6.0"},
   "repository": {
     "owner": "rahuldave",
     "name": "jnprofile-typescript",

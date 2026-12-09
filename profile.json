@@ -1,6 +1,7 @@
 {
   "version": 1,
   "name": "typescript",
+  "cleanup": ["clean-cache"],
   "about": "a TypeScript project with npm, which uv runs from the nodejs-wheel package",
   "detect": [
     "package.json",
@@ -178,12 +179,14 @@
         "node_modules/",
         "dist/",
         ".local/",
-        "*.tsbuildinfo"
+        "*.tsbuildinfo",
+        ".jnprofile-typescript-*.tsconfig.json"
       ],
       ".worktreedisposable": [
         "# npm install makes node_modules again from the lock file. An edit inside node_modules is lost, so save it as a patch first.",
         "node_modules/",
-        "*.tsbuildinfo"
+        "*.tsbuildinfo",
+        ".jnprofile-typescript-*.tsconfig.json"
       ]
     },
     "programs": [

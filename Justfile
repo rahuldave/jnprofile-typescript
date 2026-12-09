@@ -9,15 +9,19 @@ nossaifd_check := env("NOSSAIFD_CHECK", home_directory() / "Projects/nossaifd/ch
 # Lint the profile's own code and files: ruff for the Python scripts, and the recipe files with just
 lint:
   uvx --quiet ruff@0.17.5 check .
-  python3 scripts/lint_recipes.py
+  uv run --no-project --quiet --python '>=3.11' python scripts/lint_recipes.py
 
 # Run all the tests of the profile, with real just, uv, git and node, the live lab included. In CI a skip fails
 test:
-  JNPROFILE_LIVE=1 python3 scripts/run_tests.py
+  JNPROFILE_LIVE=1 uv run --no-project --quiet --python '>=3.11' python scripts/run_tests.py
+
+# Run the cleanup tests in disposable Git projects
+test-cleanup:
+  uv run --no-project --quiet --python '>=3.11' python -m unittest discover -s tests -p test_clean.py -v
 
 # Check the Markdown pages with the checker of nossaifd. It fails on a hard note. NOSSAIFD_CHECK names the checker
 prose-check:
-  python3 {{quote(nossaifd_check)}} README.md docs/*.md .agents/skills/typescript-profile/SKILL.md .agents/targets/typescript/*.md
+  uv run --no-project --quiet --python '>=3.11' python {{quote(nossaifd_check)}} README.md docs/*.md .agents/skills/typescript-profile/SKILL.md .agents/targets/typescript/*.md
 
 docs-check:
   {{smalldocs}} check docs

@@ -42,7 +42,7 @@ jobs:
             git clone --quiet "https://github.com/rahuldave/$1.git" "$packages/$1"
             git -C "$packages/$1" checkout --quiet "$2"
           }
-          get jnterfaces 338ca39105397177d51fdc1bbb555b80f2bc22de
+          get jnterfaces c3cc7877f81868ae8f781cfcfd7044bd1de86106
           get nossaifd 7ab9e940bfdfad994008c1b00234572547ceaf9a
           echo "SKILL_PACKAGES_DIR=$packages" >> "$GITHUB_ENV"
           echo "NOSSAIFD_CHECK=$packages/nossaifd/check.py" >> "$GITHUB_ENV"
