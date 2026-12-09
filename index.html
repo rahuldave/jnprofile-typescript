@@ -9,6 +9,7 @@
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash">just install <span class="bu">test</span>
 just uninstall lint</code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The machine needs <code>just</code> and <code>uv</code>. <code>uv</code> runs node and npm from the <code>nodejs-wheel</code> package, so you do not install node. To install every dependency into <code>node_modules</code>, run <code>just setup</code>.</p>
+<p>In a fix round, the pass of fixes after a review, run <code>just quick</code>. It runs the format check, the lint, the type check and the unit tests of each installed tool, with no coverage. Run <code>just check</code> once on the final tree.</p>
 </section>
 <section id="the-tools" class="level2">
 <h2 class="anchored" data-anchor-id="the-tools">The tools</h2>
