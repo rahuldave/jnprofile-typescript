@@ -22,7 +22,48 @@ A fix round is one pass of fixes after a review. `just typescript::quick` gives 
 
 The recipes run node and npm with `uvx --from 'nodejs-wheel==24.*'`. The cache of npm is in `.local/npm-cache`. The installer checks that uv can run node 24 before it writes anything. The helper script of the steps, `steps.py`, runs with `uv run --no-project` and Python 3.11 or later.
 
-The base adds `node_modules/`, `dist/`, `.local/` and `*.tsbuildinfo` to `.gitignore`. It adds `node_modules/` and `*.tsbuildinfo` to `.worktreedisposable`. That file lists the ignored files that a command can make again. `just worktrees-prune` keeps a worktree that has ignored files, but it does not count these files.
+The base adds `node_modules/`, `dist/`, `.local/`, `*.tsbuildinfo` and `.jnprofile-typescript-*.tsconfig.json` to `.gitignore`. It adds `node_modules/`, `*.tsbuildinfo` and `.jnprofile-typescript-*.tsconfig.json` to `.worktreedisposable`. That file lists the ignored files that a command can make again. `just worktrees-prune` keeps a worktree that has ignored files, but it does not count these files.
+
+### Cleanup
+
+With jnterfaces 0.6.0 or later, run `just install --update` in an installed
+project to get these recipes. The shared `just clean` command calls the
+profile's `clean-cache` along with workspace cleanup. The shared layer
+handles branches and worktrees, as the
+[shared cleanup guide](https://rahuldave.github.io/jnterfaces/stack-guide.html#workspace-cleanup) describes.
+
+| Recipe | What it selects | Cost of removal |
+|---|---|---|
+| `just typescript::clean-cache` | Old temporary Git index files in `.jnprofile-typescript/`; recognized temporary compiler configs from profile steps | None; build information stays |
+| `just typescript::clean-build` | Profile test builds in `.jnprofile-typescript/` | Recompile before running tests |
+| `just typescript::clean-build --incremental` | Also recognized `.tsbuildinfo` files in source folders | Next compilation is cold |
+| `just typescript::clean-build --coverage` | Also known c8 data, reports and run records | Rerun tests and coverage checks |
+| `just typescript::clean-build --dist` | Also project-root `dist/` | Rebuild outputs; keep release copies elsewhere |
+| `just typescript::clean-deps` | Local `node_modules/`, with a recognized `package-lock.json` | `npm ci` reinstalls packages; local patches and links need to be restored separately |
+
+Each recipe previews by default. Add `--apply` to remove eligible items,
+or `--json` for one JSON object per decision. Build options can be combined.
+`--min-age HOURS` changes the default minimum age of two hours. For a folder,
+the newest modification time of the folder or its contents sets its age.
+The shared `just clean` calls only `clean-cache`.
+
+Stop tests, builds and package managers before removal. Cleanup keeps recent
+items and dependencies when called from an npm lifecycle command. An
+unfinished profile `.pending` run record blocks all removals; finish or rerun
+that step first. The cleanup lock prevents another cleanup writer for this
+profile in this checkout, but these checks cannot detect every running program.
+
+Pending records are in `.jnprofile-typescript/`. The names `run.pending`,
+`integration-run.pending` and `prose-run.pending` identify `test`,
+`integration` and `api-prose-check`, respectively.
+
+An item must be ignored by Git and contain no tracked files. Linked paths,
+external paths, nested Git repositories and unreadable contents stay. Routine
+cleanup keeps test builds, reports, `.tsbuildinfo`, `node_modules`, framework
+caches such as `.next`, and the local npm cache. Custom output paths and
+global caches need their own policy. Dependency reset does not run the
+restore command or save local package changes; keep patches and links
+elsewhere first.
 
 ### version
 

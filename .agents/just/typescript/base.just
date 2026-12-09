@@ -8,6 +8,19 @@ npm := "uvx --from 'nodejs-wheel==24.*' npm"
 
 # uv runs the helper script of the steps, steps.py, with Python 3.11 or later and no package
 python_run := "uv run --no-project --quiet --python '>=3.11' python"
+typescript_clean := quote(source_directory() / "clean.py")
+
+# Preview routine cleanup of obsolete cache files; --apply removes eligible items, and --json prints JSON lines
+clean-cache *args:
+    {{python_run}} -B {{typescript_clean}} cache "$@"
+
+# Preview explicit build cleanup and its rebuild cost; --help lists optional output and report resets
+clean-build *args:
+    {{python_run}} -B {{typescript_clean}} build "$@"
+
+# Preview a local dependency reset from the lock file; --apply removes it, and --json prints JSON lines
+clean-deps *args:
+    {{python_run}} -B {{typescript_clean}} deps "$@"
 ts_steps := quote(source_directory() / "steps.py")
 
 # Install every dependency into node_modules, as package-lock.json says
