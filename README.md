@@ -80,7 +80,14 @@ The live lab installs the profile into a new project, and it needs uv, git, jlog
 
 The CI runs `just check` on each push and on each pull request. It installs node, and jlog v0.3.0 from its release binary. It clones jnterfaces and nossaifd at fixed commits. The live lab installs the profile without the tasker role, so it needs no other package. No agent and no model runs in CI.
 
-On each push to `main`, the job `release` of `.github/workflows/verify.yml` runs `just release` after the job `verify` passes. Only that job can write to the repository, to push the tag. So nobody tags by hand. The script is `scripts/release_tag.py`, a copy of the script of the gpa skill of agent_gest_git_skills. The section "Release tags" of its `docs/integration_delivery_workflow.md` gives the rules.
+On each push to `main`, the job `release` of `.github/workflows/verify.yml` runs `just release` after the job `verify` passes. It can write the release tag. So nobody tags by hand. The script is `scripts/release_tag.py`, a copy of the script of the gpa skill of agent_gest_git_skills. The section "Release tags" of its `docs/integration_delivery_workflow.md` gives the rules.
+
+The job `docs` also waits for `verify` on a push to `main`. Before publishing,
+it fetches `main` again and builds the site from that commit with `just docs-publish`.
+The command pushes the site to `gh-pages`, which GitHub Pages serves. The `docs` job has write permission separate
+from the release job. The `docs` job then requests a GitHub Pages build, because a push
+with the workflow token does not start that build. Pull requests run the
+checks and publish no site.
 
 ## License
 
