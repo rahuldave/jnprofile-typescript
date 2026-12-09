@@ -1,7 +1,7 @@
 """The release tags: just check runs release-check, CI tags each release, and the script makes the next tag.
 
 scripts/release_tag.py is a copy of the script of the gpa skill of agent_gest_git_skills. These tests check that the
-copy works here, and that only the job release of CI can write to the repository.
+copy works here, and that only the release and docs jobs of CI can write to the repository.
 """
 import json
 import os
@@ -60,12 +60,25 @@ class WorkflowTest(unittest.TestCase):
         self.flow = workflow()
         self.jobs = self.flow['jobs']
 
-    def test_only_the_job_release_can_write(self):
+    def test_only_the_release_and_docs_jobs_can_write(self):
         self.assertEqual(self.flow['permissions'], {'contents': 'read'})
         for name, job in self.jobs.items():
-            if name != 'release':
+            if name not in ('release', 'docs'):
                 self.assertNotEqual(job.get('permissions', {}).get('contents'), 'write', name)
         self.assertEqual(self.jobs['release']['permissions'], {'contents': 'write'})
+        self.assertEqual(self.jobs['docs']['permissions'], {'contents': 'write', 'pages': 'write'})
+
+    def test_docs_publishing_waits_for_main_checks_and_requests_the_pages_build(self):
+        job = self.jobs['docs']
+        self.assertEqual(job['needs'], 'verify')
+        self.assertEqual(job['if'], "github.event_name == 'push' && github.ref == 'refs/heads/main'")
+        steps = job['steps']
+        publish = next(step for step in steps if step.get('name') == 'Publish the site of the tip of main')
+        self.assertTrue(publish['run'].endswith('just docs-publish\n'))
+        request = steps[-1]
+        self.assertEqual(request['env'], {'GH_TOKEN': '${{ github.token }}'})
+        self.assertEqual(request['run'], 'gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"')
+        self.assertLess(steps.index(publish), len(steps) - 1)
 
     def test_release_runs_after_verify_on_main(self):
         job = self.jobs['release']

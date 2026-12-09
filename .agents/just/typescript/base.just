@@ -10,15 +10,15 @@ npm := "uvx --from 'nodejs-wheel==24.*' npm"
 python_run := "uv run --no-project --quiet --python '>=3.11' python"
 typescript_clean := quote(source_directory() / "clean.py")
 
-# Preview routine cleanup of obsolete cache files; --apply removes eligible items, and --json prints JSON lines
+# Preview old temporary Git indexes and compiler configs; --apply removes eligible items, --json prints decisions
 clean-cache *args:
     {{python_run}} -B {{typescript_clean}} cache "$@"
 
-# Preview explicit build cleanup and its rebuild cost; --help lists optional output and report resets
+# Preview profile test-build cleanup; --incremental, --coverage and --dist add resets. Use --apply to remove
 clean-build *args:
     {{python_run}} -B {{typescript_clean}} build "$@"
 
-# Preview a local dependency reset from the lock file; --apply removes it, and --json prints JSON lines
+# Preview a local node_modules reset from package-lock.json; --apply removes it. Reinstall with npm ci
 clean-deps *args:
     {{python_run}} -B {{typescript_clean}} deps "$@"
 ts_steps := quote(source_directory() / "steps.py")
